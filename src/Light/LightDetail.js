@@ -42,15 +42,40 @@ class LightDetail extends React.Component {
         });
     };
 
-    printFormatter = (cell, row) => {
+    handleDeleteRow = (row) => {
+        const namesText = (row.names && row.names.length > 0) ? row.names.join('、') : '無';
+        if (!window.confirm(`確定要刪除這筆點燈收據嗎？\n日期：${row.date}\n種類：${row.category}\n名冊：${namesText}\n金額：${row.total} 元`)) {
+            return;
+        }
+        const self = this;
+        axios.delete(`http://localhost:8080/temple/light/receipt/${row.id}`)
+            .then(function () {
+                self.fetchReceipts();
+            })
+            .catch(function (error) {
+                console.log(error);
+                alert('刪除點燈收據失敗！');
+            });
+    };
+
+    actionFormatter = (cell, row) => {
         return (
-            <Button
-                bsStyle="info"
-                bsSize="xsmall"
-                onClick={() => this.handlePrintRow(row)}
-            >
-                <span role="img" aria-label="print">🖨️</span> 列印
-            </Button>
+            <div style={{ display: 'flex', justifyContent: 'center', gap: '6px' }}>
+                <Button
+                    bsStyle="info"
+                    bsSize="xsmall"
+                    onClick={() => this.handlePrintRow(row)}
+                >
+                    <span role="img" aria-label="print">🖨️</span> 列印
+                </Button>
+                <Button
+                    bsStyle="danger"
+                    bsSize="xsmall"
+                    onClick={() => this.handleDeleteRow(row)}
+                >
+                    刪除
+                </Button>
+            </div>
         );
     };
 
@@ -92,28 +117,28 @@ class LightDetail extends React.Component {
                     <TableHeaderColumn dataField="id" isKey hidden>
                         ID
                     </TableHeaderColumn>
-                    <TableHeaderColumn dataField="date" width="12%" dataSort={true}>
+                    <TableHeaderColumn dataField="date" width="11%" dataSort={true}>
                         日期
                     </TableHeaderColumn>
-                    <TableHeaderColumn dataField="category" width="10%" dataSort={true}>
+                    <TableHeaderColumn dataField="category" width="9%" dataSort={true}>
                         種類
                     </TableHeaderColumn>
-                    <TableHeaderColumn dataField="names" width="22%" dataFormat={this.namesFormatter}>
+                    <TableHeaderColumn dataField="names" width="20%" dataFormat={this.namesFormatter}>
                         點燈信徒名冊
                     </TableHeaderColumn>
-                    <TableHeaderColumn dataField="address" width="22%">
+                    <TableHeaderColumn dataField="address" width="20%">
                         地址
                     </TableHeaderColumn>
-                    <TableHeaderColumn dataField="phone" width="12%">
+                    <TableHeaderColumn dataField="phone" width="11%">
                         電話
                     </TableHeaderColumn>
-                    <TableHeaderColumn dataField="total" width="10%" dataSort={true}>
+                    <TableHeaderColumn dataField="total" width="9%" dataSort={true}>
                         金額 (元)
                     </TableHeaderColumn>
-                    <TableHeaderColumn dataField="handler" width="10%">
+                    <TableHeaderColumn dataField="handler" width="8%">
                         經手人
                     </TableHeaderColumn>
-                    <TableHeaderColumn dataField="actions" width="8%" dataFormat={this.printFormatter} dataAlign="center">
+                    <TableHeaderColumn dataField="actions" width="12%" dataFormat={this.actionFormatter} dataAlign="center">
                         操作
                     </TableHeaderColumn>
                 </BootstrapTable>

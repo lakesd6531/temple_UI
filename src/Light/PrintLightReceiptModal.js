@@ -25,7 +25,7 @@ class PrintLightReceiptModal extends React.Component {
         iframeDoc.open();
         iframeDoc.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>點燈收據列印</title><style>
 @page {
-    size: A5 landscape;
+    size: 9.5in 5.5in;
     margin: 0;
 }
 * {
@@ -36,17 +36,17 @@ class PrintLightReceiptModal extends React.Component {
 html, body {
     margin: 0 !important;
     padding: 0 !important;
-    width: 100% !important;
-    height: 100% !important;
+    width: 9.5in !important;
+    height: 5.5in !important;
     overflow: hidden !important;
     background: #ffffff;
     font-family: "DFKai-SB", "BiauKai", "標楷體", "Kaiti TC", serif;
 }
 .light-receipt-container {
-    width: 200mm;
-    height: 144mm;
+    width: 182mm;
+    height: 132mm;
     position: relative;
-    margin: 0 auto;
+    margin: 0;
     padding: 0;
     overflow: hidden;
     background-color: #ffffff;
@@ -75,7 +75,7 @@ html, body {
     vertical-align: middle;
     width: 12.5%;
     height: 50%;
-    font-size: 19px;
+    font-size: 21px;
     font-family: "DFKai-SB", "BiauKai", "標楷體", serif;
     padding: 2px;
 }
@@ -84,7 +84,7 @@ html, body {
     text-orientation: upright;
     display: inline-block;
     letter-spacing: 4px;
-    font-weight: bold;
+    font-weight: normal;
 }
 </style></head><body>${printableArea.outerHTML}</body></html>`);
         iframeDoc.close();
@@ -120,12 +120,12 @@ html, body {
         return (
             <Modal show={show} onHide={onHide} bsSize="large">
                 <Modal.Header closeButton className="no-print">
-                    <Modal.Title>點燈收據列印預覽</Modal.Title>
+                    <Modal.Title>點燈收據列印預覽 (中一刀 9.5" × 5.5")</Modal.Title>
                 </Modal.Header>
                 <Modal.Body style={{ overflow: 'auto', background: '#e9ecef', padding: '20px', textAlign: 'center' }}>
-                    <div id="light-receipt-printable-area" style={{
-                        width: '200mm',
-                        height: '144mm',
+                    <div id="light-receipt-printable-area" className="light-receipt-container" style={{
+                        width: '182mm',
+                        height: '132mm',
                         margin: '0 auto',
                         position: 'relative',
                         backgroundColor: '#ffffff',
@@ -135,52 +135,59 @@ html, body {
                         boxShadow: '0 4px 16px rgba(0, 0, 0, 0.15)',
                         overflow: 'hidden'
                     }}>
-                        {/* 1. 最右側：收據 標題 (直書居中偏上) */}
+                        {/* 1. 最右側：收據 標題 (直書居中偏上，唯一粗體，內縮至 156mm 防裁切) */}
                         <div style={{
                             writingMode: 'vertical-rl',
                             textOrientation: 'upright',
                             position: 'absolute',
-                            right: '10mm',
-                            top: '36mm',
-                            fontSize: '32px',
+                            left: '156mm',
+                            top: '26mm',
+                            fontSize: '38px',
                             fontWeight: 'bold',
-                            letterSpacing: '18px'
+                            letterSpacing: '20px'
                         }}>
                             收　據
                         </div>
 
-                        {/* 2. 住址 (收據左側上方橫書) */}
+                        {/* 2. 住址 (上方橫向靠右對齊，不論長度，最後一個字元皆與「太歲」的「歲」對齊) */}
                         <div style={{
                             position: 'absolute',
-                            right: '34mm',
-                            top: '12mm',
-                            fontSize: '17px',
-                            textAlign: 'left'
+                            left: '16mm',
+                            top: '4mm',
+                            width: '128mm',
+                            fontSize: '19px',
+                            fontWeight: 'normal',
+                            lineHeight: '1.3',
+                            textAlign: 'right',
+                            whiteSpace: 'nowrap'
                         }}>
-                            <span style={{ fontWeight: 'bold' }}>住址：</span>
+                            <span>住址：</span>
                             <span>{receipt.address}</span>
                         </div>
 
-                        {/* 3. 種類勾選方框 (住址下方) */}
+                        {/* 3. 種類勾選方框 (住址下方、名冊表格上方) */}
                         <div style={{
                             position: 'absolute',
-                            right: '48mm',
-                            top: '20mm',
-                            fontSize: '18px',
+                            left: '44mm',
+                            top: '14mm',
+                            width: '100mm',
+                            fontSize: '20px',
+                            fontWeight: 'normal',
                             display: 'flex',
-                            gap: '15px'
+                            justifyContent: 'flex-end',
+                            gap: '18px'
                         }}>
                             <span>{isGuangming ? '■' : '□'} 光明燈</span>
                             <span>{isTaisui ? '■' : '□'} 太歲</span>
                         </div>
 
-                        {/* 4. 中央 8 欄 x 2 列名冊大表格 (左右寬約 98mm，高約 78mm) */}
+                        {/* 4. 中央 8 欄 x 2 列名冊大表格 (左右寬 100mm，高 82mm) */}
                         <div style={{
                             position: 'absolute',
-                            left: '56mm',
-                            top: '28mm',
-                            width: '98mm',
-                            height: '78mm',
+                            left: '44mm',
+                            top: '24mm',
+                            width: '100mm',
+                            height: '82mm',
                             border: '1.5px solid #111111',
                             boxSizing: 'border-box'
                         }}>
@@ -199,14 +206,15 @@ html, body {
                                                 textAlign: 'center',
                                                 verticalAlign: 'middle',
                                                 padding: '2px',
-                                                fontSize: '18px'
+                                                fontSize: '21px',
+                                                fontWeight: 'normal'
                                             }}>
                                                 {topRowNames[idx] && (
                                                     <span style={{
                                                         writingMode: 'vertical-rl',
                                                         textOrientation: 'upright',
                                                         letterSpacing: '3px',
-                                                        fontWeight: 'bold'
+                                                        fontWeight: 'normal'
                                                     }}>
                                                         {topRowNames[idx]}
                                                     </span>
@@ -222,14 +230,15 @@ html, body {
                                                 textAlign: 'center',
                                                 verticalAlign: 'middle',
                                                 padding: '2px',
-                                                fontSize: '18px'
+                                                fontSize: '21px',
+                                                fontWeight: 'normal'
                                             }}>
                                                 {bottomRowNames[idx - 8] && (
                                                     <span style={{
                                                         writingMode: 'vertical-rl',
                                                         textOrientation: 'upright',
                                                         letterSpacing: '3px',
-                                                        fontWeight: 'bold'
+                                                        fontWeight: 'normal'
                                                     }}>
                                                         {bottomRowNames[idx - 8]}
                                                     </span>
@@ -241,78 +250,81 @@ html, body {
                             </table>
                         </div>
 
-                        {/* 5. 表格下方：合計 元 & 電話 */}
+                        {/* 5. 表格下方：合計 元 & 電話 (非粗體) */}
                         <div style={{
                             position: 'absolute',
-                            left: '56mm',
-                            top: '112mm',
-                            width: '98mm',
+                            left: '44mm',
+                            top: '111mm',
+                            width: '100mm',
                             display: 'flex',
                             justifyContent: 'space-between',
-                            fontSize: '18px'
+                            fontSize: '21px',
+                            fontWeight: 'normal'
                         }}>
                             <div>
-                                <span style={{ fontWeight: 'bold' }}>合計：</span>
-                                <span style={{ fontWeight: 'bold', fontSize: '20px', marginLeft: '5px', marginRight: '5px' }}>
+                                <span>合計：</span>
+                                <span style={{ fontSize: '22px', marginLeft: '5px', marginRight: '5px' }}>
                                     {receipt.total}
                                 </span>
                                 <span>元</span>
                             </div>
                             <div>
-                                <span style={{ fontWeight: 'bold' }}>電話：</span>
+                                <span>電話：</span>
                                 <span>{receipt.phone}</span>
                             </div>
                         </div>
 
-                        {/* 6. 表格左方直欄：此據 */}
+                        {/* 6. 表格左方直欄：此據 (非粗體) */}
                         <div style={{
                             writingMode: 'vertical-rl',
                             textOrientation: 'upright',
                             position: 'absolute',
-                            left: '46mm',
-                            top: '36mm',
-                            fontSize: '22px',
-                            fontWeight: 'bold',
-                            letterSpacing: '10px'
+                            left: '34mm',
+                            top: '28mm',
+                            fontSize: '26px',
+                            fontWeight: 'normal',
+                            letterSpacing: '12px'
                         }}>
                             此據
                         </div>
 
-                        {/* 7. 表格左方直欄：新竹市朝山靈德宮管理委員會 */}
+                        {/* 7. 表格左方直欄：新竹市朝山靈德宮管理委員會 (非粗體) */}
                         <div style={{
                             writingMode: 'vertical-rl',
                             textOrientation: 'upright',
                             position: 'absolute',
-                            left: '37mm',
-                            top: '40mm',
-                            fontSize: '17px',
-                            fontWeight: 'bold',
+                            left: '24mm',
+                            top: '24mm',
+                            fontSize: '20px',
+                            fontWeight: 'normal',
                             letterSpacing: '3px'
                         }}>
                             新竹市朝山靈德宮管理委員會
                         </div>
 
-                        {/* 8. 表格左方直欄：經手人 */}
+                        {/* 8. 表格左方直欄：經手人 (非粗體) */}
                         <div style={{
                             writingMode: 'vertical-rl',
                             textOrientation: 'upright',
                             position: 'absolute',
-                            left: '26mm',
-                            top: '78mm',
-                            fontSize: '16px',
+                            left: '14mm',
+                            bottom: '12mm',
+                            fontSize: '18px',
+                            fontWeight: 'normal',
                             letterSpacing: '2px'
                         }}>
-                            經手人：<span style={{ fontWeight: 'bold' }}>{receipt.handler}</span>
+                            經手人：<span>{receipt.handler}</span>
                         </div>
 
-                        {/* 9. 最左側直欄：中華民國 年 月 日 */}
+                        {/* 9. 最左側直欄：中華民國 年 月 日 (非粗體) */}
                         <div style={{
                             writingMode: 'vertical-rl',
                             textOrientation: 'upright',
                             position: 'absolute',
-                            left: '12mm',
-                            top: '14mm',
-                            fontSize: '16px',
+                            left: '4mm',
+                            top: '8mm',
+                            fontSize: '18px',
+                            fontWeight: 'normal',
                             letterSpacing: '3px',
                             whiteSpace: 'nowrap'
                         }}>
