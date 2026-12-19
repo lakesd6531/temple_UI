@@ -1,4 +1,5 @@
 import React from 'react';
+import axios from 'axios';
 import { Button } from 'react-bootstrap';
 import { BootstrapTable, TableHeaderColumn } from 'react-bootstrap-table';
 import PrintReceiptModal from './PrintReceiptModal.js';
@@ -24,16 +25,43 @@ class ViewReceipt extends React.Component {
         return cell.toLocaleString();
     }
 
+    handleDeleteRow = (row) => {
+        if (!window.confirm(`確定要刪除這筆收據嗎？\n日期：${row.date}\n信徒姓名：${row.believerName}\n項目 / 種類：${row.category}\n金額：${row.total} 元`)) {
+            return;
+        }
+        const self = this;
+        axios.delete(`http://localhost:8080/temple/receipt/${row.id}`)
+            .then(function () {
+                if (self.props.getAllReceipt) {
+                    self.props.getAllReceipt();
+                }
+            })
+            .catch(function (error) {
+                console.log(error);
+                alert('刪除收據失敗！');
+            });
+    }
+
     actionFormatter = (cell, row) => {
         return (
-            <Button
-                bsSize="xs"
-                bsStyle="info"
-                style={{ padding: '2px 8px', fontSize: '12px' }}
-                onClick={() => this.setState({ showPrint: true, selectedReceipt: row })}
-            >
-                <span role="img" aria-label="print">🖨️</span> 列印
-            </Button>
+            <div style={{ display: 'flex', justifyContent: 'center', gap: '6px' }}>
+                <Button
+                    bsSize="xs"
+                    bsStyle="info"
+                    style={{ padding: '2px 8px', fontSize: '12px' }}
+                    onClick={() => this.setState({ showPrint: true, selectedReceipt: row })}
+                >
+                    <span role="img" aria-label="print">🖨️</span> 列印
+                </Button>
+                <Button
+                    bsSize="xs"
+                    bsStyle="danger"
+                    style={{ padding: '2px 8px', fontSize: '12px' }}
+                    onClick={() => this.handleDeleteRow(row)}
+                >
+                    刪除
+                </Button>
+            </div>
         );
     }
 
@@ -53,7 +81,7 @@ class ViewReceipt extends React.Component {
 
                     <TableHeaderColumn
                         dataField="date"
-                        width="16%"
+                        width="15%"
                         dataSort={true}
                         columnTitle
                         filter={{ type: 'TextFilter' }}
@@ -63,7 +91,7 @@ class ViewReceipt extends React.Component {
 
                     <TableHeaderColumn
                         dataField="believerName"
-                        width="20%"
+                        width="19%"
                         dataSort={false}
                         columnTitle
                         filter={{ type: 'TextFilter' }}
@@ -93,7 +121,7 @@ class ViewReceipt extends React.Component {
 
                     <TableHeaderColumn
                         dataField="handler"
-                        width="18%"
+                        width="17%"
                         dataSort={false}
                         columnTitle
                         filter={{ type: 'TextFilter' }}
@@ -103,7 +131,7 @@ class ViewReceipt extends React.Component {
 
                     <TableHeaderColumn
                         dataField="action"
-                        width="12%"
+                        width="15%"
                         dataFormat={this.actionFormatter}
                         dataAlign="center"
                     >

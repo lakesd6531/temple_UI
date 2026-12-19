@@ -1,6 +1,7 @@
 import React from 'react';
 import axios from 'axios';
 import ViewReceipt from './ViewReceipt.js';
+import DeleteReceipts from './DeleteReceipts.js';
 
 class Receipt extends React.Component {
     constructor() {
@@ -34,7 +35,8 @@ class Receipt extends React.Component {
     render() {
         return (
             <div style={{ marginTop: '10px' }}>
-                <ViewReceipt receiptData={this.state.receiptData} />
+                <DeleteReceipts getAllReceipt={this.getAllReceipt} />
+                <ViewReceipt receiptData={this.state.receiptData} getAllReceipt={this.getAllReceipt} />
             </div>
         );
     }
