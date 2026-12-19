@@ -100,6 +100,7 @@ class LightDetail extends React.Component {
                     <CreateLightReceipt
                         lightOid={lightOid}
                         year={year}
+                        lightList={this.props.lightList}
                         onReceiptCreated={this.fetchReceipts}
                     />
                 </div>
@@ -123,10 +124,20 @@ class LightDetail extends React.Component {
                     <TableHeaderColumn dataField="category" width="9%" dataSort={true}>
                         種類
                     </TableHeaderColumn>
-                    <TableHeaderColumn dataField="names" width="20%" dataFormat={this.namesFormatter}>
+                    <TableHeaderColumn
+                        dataField="names"
+                        width="20%"
+                        dataFormat={this.namesFormatter}
+                        filterValue={(cell) => (cell && cell.length > 0) ? cell.join('、') : ''}
+                        filter={{ type: 'TextFilter', placeholder: '搜尋姓名...' }}
+                    >
                         點燈信徒名冊
                     </TableHeaderColumn>
-                    <TableHeaderColumn dataField="address" width="20%">
+                    <TableHeaderColumn
+                        dataField="address"
+                        width="20%"
+                        filter={{ type: 'TextFilter', placeholder: '搜尋地址...' }}
+                    >
                         地址
                     </TableHeaderColumn>
                     <TableHeaderColumn dataField="phone" width="11%">

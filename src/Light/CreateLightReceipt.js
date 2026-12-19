@@ -1,5 +1,6 @@
 import React from 'react';
 import axios from 'axios';
+import Select from 'react-select';
 import { Button, Modal, Form, FormControl, FormGroup, Col, ControlLabel, HelpBlock } from 'react-bootstrap';
 import PrintLightReceiptModal from './PrintLightReceiptModal.js';
 
@@ -15,11 +16,70 @@ class CreateLightReceipt extends React.Component {
             handler: '',
             names: [''],
             showPrint: false,
-            printReceiptData: null
+            printReceiptData: null,
+            refLightOid: '',
+            refReceiptList: [],
+            selectedRefOption: null
         };
     }
 
+    getOtherYears = () => {
+        const { lightList, lightOid } = this.props;
+        return (lightList || []).filter(l => l.id !== lightOid);
+    };
+
+    getDefaultRefLightOid = () => {
+        const otherYears = this.getOtherYears();
+        if (otherYears.length === 0) return '';
+        const currentYearNum = parseInt(this.props.year, 10);
+        // lightList 依年份降冪排序，優先找小於目前年度的最近一年（即上一個年份）
+        const prevYear = otherYears.find(l => parseInt(l.year, 10) < currentYearNum);
+        return prevYear ? prevYear.id : otherYears[0].id;
+    };
+
+    fetchReferenceReceipts = (refLightOid) => {
+        if (!refLightOid) {
+            this.setState({ refReceiptList: [] });
+            return;
+        }
+        const self = this;
+        axios.get(`http://localhost:8080/temple/light/${refLightOid}/receipt`)
+            .then(function (response) {
+                self.setState({ refReceiptList: response.data || [] });
+            })
+            .catch(function (error) {
+                console.log(error);
+                self.setState({ refReceiptList: [] });
+            });
+    };
+
+    handleRefYearChange = (e) => {
+        const newRefLightOid = e.target.value;
+        this.setState({
+            refLightOid: newRefLightOid,
+            selectedRefOption: null,
+            refReceiptList: []
+        });
+        this.fetchReferenceReceipts(newRefLightOid);
+    };
+
+    handleSelectRefReceipt = (selectedOption) => {
+        if (!selectedOption) {
+            this.setState({ selectedRefOption: null });
+            return;
+        }
+        const item = selectedOption.receipt;
+        this.setState({
+            selectedRefOption: selectedOption,
+            address: item.address || '',
+            category: item.category || '光明燈',
+            phone: item.phone || '',
+            names: (item.names && item.names.length > 0) ? [...item.names] : ['']
+        });
+    };
+
     handleShow = () => {
+        const defaultRefId = this.getDefaultRefLightOid();
         this.setState({
             show: true,
             address: '',
@@ -27,8 +87,14 @@ class CreateLightReceipt extends React.Component {
             phone: '',
             total: '',
             handler: '',
-            names: ['']
+            names: [''],
+            refLightOid: defaultRefId,
+            refReceiptList: [],
+            selectedRefOption: null
         });
+        if (defaultRefId) {
+            this.fetchReferenceReceipts(defaultRefId);
+        }
     };
 
     handleClose = () => {
@@ -39,7 +105,10 @@ class CreateLightReceipt extends React.Component {
             phone: '',
             total: '',
             handler: '',
-            names: ['']
+            names: [''],
+            refLightOid: '',
+            refReceiptList: [],
+            selectedRefOption: null
         });
     };
 
@@ -155,6 +224,13 @@ class CreateLightReceipt extends React.Component {
     };
 
     render() {
+        const otherYears = this.getOtherYears();
+        const refOptions = this.state.refReceiptList.map(item => ({
+            value: item.id,
+            label: `【${item.category}】${(item.names || []).join('、')} ｜ ${item.phone || ''} ｜ ${item.address || ''} (${item.total}元)`,
+            receipt: item
+        }));
+
         return (
             <div>
                 <Button className="Function_Button" bsStyle="link" bsSize="small" onClick={this.handleShow}>
@@ -166,6 +242,41 @@ class CreateLightReceipt extends React.Component {
                         <Modal.Title>開立點燈收據 ({this.props.year} 年)</Modal.Title>
                     </Modal.Header>
                     <Modal.Body style={{ maxHeight: '70vh', overflowY: 'auto' }}>
+                        {otherYears.length > 0 && (
+                            <div style={{
+                                backgroundColor: '#f8f9fa',
+                                border: '1px solid #dee2e6',
+                                borderRadius: '4px',
+                                padding: '10px 12px',
+                                marginBottom: '15px'
+                            }}>
+                                <div style={{ fontWeight: 'bold', marginBottom: '8px', fontSize: '13px', color: '#333' }}>
+                                    快速帶入往年點燈資料（帶入後可微調刪除或新增姓名，金額與經手人請自行填寫）
+                                </div>
+                                <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                                    <FormControl
+                                        componentClass="select"
+                                        value={this.state.refLightOid}
+                                        onChange={this.handleRefYearChange}
+                                        style={{ width: '130px', flexShrink: 0 }}
+                                    >
+                                        {otherYears.map(l => (
+                                            <option key={l.id} value={l.id}>{l.year} 年度</option>
+                                        ))}
+                                    </FormControl>
+                                    <div style={{ flex: 1 }}>
+                                        <Select
+                                            value={this.state.selectedRefOption}
+                                            onChange={this.handleSelectRefReceipt}
+                                            options={refOptions}
+                                            isClearable={true}
+                                            placeholder="輸入姓名、電話或地址快速搜尋..."
+                                            noOptionsMessage={() => '查無符合的往年紀錄'}
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        )}
                         <Form horizontal>
                             <FormGroup>
                                 <Col componentClass={ControlLabel} sm={3}>
