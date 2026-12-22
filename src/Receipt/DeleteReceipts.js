@@ -86,16 +86,19 @@ class DeleteReceipts extends React.Component {
                         <Modal.Title>刪除收據</Modal.Title>
                     </Modal.Header>
                     <Modal.Body>
-                        <Form>
-                            <Col componentClass={ControlLabel}>
-                                選擇要刪除收據的起迄時間
-                            </Col>
+                        <Form horizontal>
+                            <FormGroup>
+                                <Col sm={12}>
+                                    <ControlLabel>選擇要刪除收據的起迄時間</ControlLabel>
+                                </Col>
+                            </FormGroup>
                             <FormGroup>
                                 <Col componentClass={ControlLabel} sm={3}>
                                     *開始時間:
                                 </Col>
-                                <Col sm={8}>
+                                <Col sm={9}>
                                     <DatePicker
+                                        className="form-control"
                                         selected={this.state.startDate}
                                         dateFormat="yyyy/MM/dd"
                                         onChange={this.startDateOnChange}
@@ -111,8 +114,9 @@ class DeleteReceipts extends React.Component {
                                 <Col componentClass={ControlLabel} sm={3}>
                                     *結束時間:
                                 </Col>
-                                <Col sm={8}>
+                                <Col sm={9}>
                                     <DatePicker
+                                        className="form-control"
                                         selected={this.state.endDate}
                                         dateFormat="yyyy/MM/dd"
                                         onChange={this.endDateOnChange}
@@ -124,9 +128,11 @@ class DeleteReceipts extends React.Component {
                                     />
                                 </Col>
                             </FormGroup>
-                            <Col componentClass={ControlLabel}>
-                                (備註: * 為必填欄位)
-                            </Col>
+                            <FormGroup>
+                                <Col sm={12}>
+                                    <ControlLabel>(備註: * 為必填欄位)</ControlLabel>
+                                </Col>
+                            </FormGroup>
                         </Form>
                     </Modal.Body>
                     <Modal.Footer>
