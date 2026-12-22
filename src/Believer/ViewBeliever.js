@@ -47,6 +47,16 @@ class ViewBeliever extends React.Component {
         </TableHeaderColumn>
 
         <TableHeaderColumn 
+            dataField="address"
+            width="44%"
+            dataSort={false}
+            columnTitle
+            filter={ { type: 'TextFilter'} }
+        >
+            地址
+        </TableHeaderColumn>
+
+        <TableHeaderColumn 
             dataField="phone"
             width="11%"
             dataSort={false}
@@ -64,16 +74,6 @@ class ViewBeliever extends React.Component {
             filter={ { type: 'TextFilter'} }
         >
             行動電話
-        </TableHeaderColumn>
-
-        <TableHeaderColumn 
-            dataField="address"
-            width="44%"
-            dataSort={false}
-            columnTitle
-            filter={ { type: 'TextFilter'} }
-        >
-            地址
         </TableHeaderColumn>
 
         <TableHeaderColumn 

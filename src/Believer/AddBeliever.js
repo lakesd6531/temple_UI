@@ -91,16 +91,6 @@ class AddBeliever extends React.Component{
             return;
         }
 
-        if(this.state.phone === ''){
-            alert('聯絡電話為必填欄位!');
-            return;
-        }
-
-        if(this.state.cellPhone === ''){
-            alert('行動電話為必填欄位!');
-            return;
-        }
-
         if(this.state.address === ''){
             alert('地址為必填欄位!');
             return;
@@ -154,13 +144,13 @@ class AddBeliever extends React.Component{
                             </FormGroup>
                             <FormGroup>
                                 <Col componentClass={ControlLabel} sm={2}>
-                                    *電話:
+                                    電話:
                                 </Col>
                                 <Col sm={4}>
                                     <FormControl componentClass="input" type="text" name="phone" onInput={this.inputOnChange}/>
                                 </Col>
                                 <Col componentClass={ControlLabel} sm={2}>
-                                    *手機:
+                                    手機:
                                 </Col>
                                 <Col sm={4}>
                                     <FormControl componentClass="input" type="text" name="cellPhone" onInput={this.inputOnChange}/>
